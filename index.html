@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>2Fort CTF</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23140e0b'/%3E%3Crect x='3' y='6' width='11' height='20' fill='%23c4372c'/%3E%3Crect x='18' y='6' width='11' height='20' fill='%232f6fdb'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/src/client/style.css" />
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+
+    <div id="lobby" class="screen">
+      <div class="poster">
+        <p class="eyebrow">RED BASE &nbsp;·&nbsp; THE BRIDGE &nbsp;·&nbsp; BLU BASE</p>
+        <h1>2FORT</h1>
+        <p class="sub">CAPTURE THE FLAG</p>
+        <p class="lede">Steal the enemy intelligence from the basement, carry it to your battlements, and hold the bridge. Bots fill the match. Friends join with a room code.</p>
+
+        <label class="field">Callsign
+          <input id="name" maxlength="16" placeholder="Merc" autocomplete="off" />
+        </label>
+
+        <div class="team-pick" id="team-pick">
+          <button data-team="auto" class="on">AUTO</button>
+          <button data-team="red">RED</button>
+          <button data-team="blu">BLU</button>
+        </div>
+
+        <div class="actions">
+          <button id="quick" class="primary">QUICK PLAY</button>
+          <button id="show-create">CREATE ROOM</button>
+          <button id="show-join">JOIN ROOM</button>
+        </div>
+
+        <div id="create-box" class="subpanel hidden">
+          <label class="field">Bots per team
+            <select id="bots">
+              <option value="4" selected>4 — full match</option>
+              <option value="3">3</option>
+              <option value="2">2</option>
+              <option value="1">1</option>
+              <option value="0">0 — humans only</option>
+            </select>
+          </label>
+          <button id="create" class="primary">OPEN ROOM</button>
+        </div>
+
+        <div id="join-box" class="subpanel hidden">
+          <label class="field">Room code
+            <input id="code" maxlength="8" placeholder="AB12" autocomplete="off" />
+          </label>
+          <button id="join" class="primary">JOIN</button>
+        </div>
+
+        <p id="lobby-status" class="status"></p>
+        <p class="controls-hint">WASD move · Mouse look · Space jump · Shift sprint · Ctrl crouch · 1/2/3 weapons · R reload · F sentry · M class · Tab scores · N mute</p>
+      </div>
+    </div>
+
+    <div id="class-screen" class="screen hidden">
+      <div class="class-wrap">
+        <div class="class-head">
+          <h2>CHOOSE YOUR CLASS</h2>
+          <p id="room-line">The match is already underway.</p>
+        </div>
+        <div id="class-grid" class="class-grid"></div>
+        <div id="class-bots" class="host-bots hidden">
+          <label class="field">Bots per team
+            <select id="class-bots-count">
+              <option value="4">4 — full match</option>
+              <option value="3">3</option>
+              <option value="2">2</option>
+              <option value="1">1</option>
+              <option value="0">0 — humans only</option>
+            </select>
+          </label>
+          <button id="class-bots-off" type="button">TURN BOTS OFF</button>
+          <button id="class-bots-on" type="button">TURN BOTS ON</button>
+        </div>
+        <p id="class-bots-guest" class="controls-hint hidden"></p>
+        <button id="deploy" class="primary" disabled>DEPLOY</button>
+      </div>
+    </div>
+
+    <div id="hud" class="hidden">
+      <div id="scorebar">
+        <span class="red" id="score-red">RED 0</span>
+        <span id="score-mid">FIRST TO 3</span>
+        <span class="blu" id="score-blu">0 BLU</span>
+      </div>
+      <div id="roomchip"><span id="room-code">SOLO</span> <button id="copy-link" type="button">COPY LINK</button></div>
+      <canvas id="minimap" width="180" height="180"></canvas>
+      <div id="flags">
+        <div id="flag-red">RED INTEL · HOME</div>
+        <div id="flag-blu">BLU INTEL · HOME</div>
+      </div>
+      <div id="vitals">
+        <div><b id="hp">100</b> HP</div>
+        <div><b id="armor">0</b> ARMOR</div>
+        <div id="ammo-line"><b id="ammo">0</b> <span id="weapon-name">—</span></div>
+        <div id="metal-line" class="hidden"><b id="metal">0</b> METAL · F BUILDS SENTRY</div>
+      </div>
+      <div id="crosshair"><i></i><i></i><i></i><i></i></div>
+      <div id="hitmarker" class="hidden">×</div>
+      <div id="banner" class="hidden"></div>
+      <div id="killfeed"></div>
+      <div id="respawn" class="hidden"></div>
+      <div id="objective" class="hidden"></div>
+      <div id="damage-layer"></div>
+      <div id="scope" class="hidden"></div>
+      <div id="vignette"></div>
+      <div id="prompt" class="hidden">CLICK TO LOOK</div>
+    </div>
+
+    <div id="scoreboard" class="panel hidden"></div>
+    <div id="pause" class="screen hidden">
+      <div class="poster slim">
+        <h2>PAUSED</h2>
+        <label class="field">Look sensitivity
+          <input id="sens" type="range" min="0.0008" max="0.006" step="0.0001" />
+        </label>
+        <button id="resume" class="primary">RESUME</button>
+        <div id="pause-bots" class="host-bots hidden">
+          <label class="field">Bots per team
+            <select id="pause-bots-count">
+              <option value="4">4 — full match</option>
+              <option value="3">3</option>
+              <option value="2">2</option>
+              <option value="1">1</option>
+              <option value="0">0 — humans only</option>
+            </select>
+          </label>
+          <button id="pause-bots-off" type="button">TURN BOTS OFF</button>
+          <button id="pause-bots-on" type="button">TURN BOTS ON</button>
+        </div>
+        <p id="pause-bots-guest" class="controls-hint hidden"></p>
+        <button id="mute">MUTE</button>
+        <button id="leave">LEAVE MATCH</button>
+        <p class="controls-hint">M changes class. You keep playing until you deploy again — class swaps on respawn unless you are at resupply.</p>
+      </div>
+    </div>
+    <div id="end" class="screen hidden">
+      <div class="poster slim">
+        <h2 id="end-title">ROUND OVER</h2>
+        <p id="end-score"></p>
+        <div id="end-board"></div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/client/main.ts"></script>
+  </body>
+</html>
